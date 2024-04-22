@@ -1,6 +1,7 @@
 module Main exposing (..)
 
 import Browser exposing (Document)
+import Database
 import Draft exposing (Draft)
 import Html exposing (Html, button, div, img, span, text)
 import Html.Attributes exposing (alt, attribute, class, classList, disabled, src)
@@ -26,6 +27,7 @@ type Model
 
 type alias ReadyModel =
     { draft : Draft
+    , database : Database.Database
     , highlighted : Maybe Draft.PickCard
     , flipHighlighted : Bool
     }
@@ -38,18 +40,25 @@ type alias ErrorModel =
 
 init : { setData : String, draftData : String } -> ( Model, Cmd Msg )
 init flags =
-    case decodeString Draft.decode flags.draftData of
-        Ok draftData ->
+    case ( Draft.decode flags.draftData, Database.decode flags.setData flags.draftData ) of
+        ( Ok draftData, Ok database ) ->
             ( Ready
                 { draft = draftData
+                , database = database
                 , highlighted = Nothing
                 , flipHighlighted = False
                 }
             , Cmd.none
             )
 
-        Err _ ->
-            ( Error { error = "Error decoding draft data" }, Cmd.none )
+        ( Err err, Ok _ ) ->
+            ( Error { error = "Error decoding draft data: " ++ err }, Cmd.none )
+
+        ( Ok _, Err err ) ->
+            ( Error { error = "Error decoding set data: " ++ err }, Cmd.none )
+
+        ( Err draftError, Err databaseError ) ->
+            ( Error { error = "Error decoding draft data: " ++ draftError ++ ", set data: " ++ databaseError }, Cmd.none )
 
 
 type Msg

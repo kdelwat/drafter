@@ -22,8 +22,13 @@ type alias PickCard =
     }
 
 
-decode : Decoder Draft
-decode =
+decode : String -> Result String Draft
+decode x =
+    Decode.decodeString decodeDraft x |> Result.mapError Decode.errorToString
+
+
+decodeDraft : Decoder Draft
+decodeDraft =
     Decode.field "picks" (Decode.list decodePick)
         |> Decode.map Zipper.fromList
         |> Decode.andThen
