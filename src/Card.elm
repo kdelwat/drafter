@@ -1,4 +1,4 @@
-module Card exposing (CardData, CardDetails, CardPerformanceData, CardType(..), ManaColor(..), Power(..), pickRate)
+module Card exposing (CardData, CardDetails, CardPerformanceData, CardType(..), ManaColor(..), Power(..), alpa, alsa, gihwr, pickRate)
 
 
 type ManaColor
@@ -61,3 +61,18 @@ pickRate card =
 
     else
         toFloat card.performance.totalTimesPicked / toFloat card.performance.totalTimesSeen
+
+
+alsa : CardData -> Maybe Float
+alsa card =
+    card.performance.averageSeenPosition
+
+
+alpa : CardData -> Maybe Float
+alpa card =
+    card.performance.averagePickPosition
+
+
+gihwr : CardData -> Maybe Float
+gihwr card =
+    card.performance.gameInHandWinRate
