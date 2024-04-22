@@ -1,5 +1,6 @@
-module Database exposing (Database, decode)
+module Database exposing (Database, decode, get)
 
+import Card exposing (CardData, CardDetails, CardPerformanceData, CardType(..), ManaColor(..), Power(..))
 import Dict exposing (Dict)
 import Json.Decode as Decode exposing (Decoder, decodeString)
 import Json.Decode.Pipeline exposing (optional, required)
@@ -10,57 +11,9 @@ type Database
     = Database (Dict String CardData)
 
 
-type ManaColor
-    = Red
-    | Blue
-    | Green
-    | White
-    | Black
-    | Colorless
-
-
-type CardType
-    = Creature
-    | Instant
-    | Sorcery
-    | Enchantment
-    | Artifact
-    | Planeswalker
-    | Land
-    | Other
-
-
-type Power
-    = ConstantPower Int
-    | VariablePower
-
-
-type alias CardData =
-    { details : CardDetails
-    , performance : CardPerformanceData
-    }
-
-
-type alias CardDetails =
-    { cmc : Int
-    , cardType : CardType
-    , typeLine : String
-    , oracleText : String
-    , power : Maybe Power
-    , toughness : Maybe Power
-    , colors : List ManaColor
-
-    --, manaCost : List ManaColor
-    }
-
-
-type alias CardPerformanceData =
-    { totalTimesSeen : Int
-    , totalTimesPicked : Int
-    , averagePickPosition : Maybe Float
-    , averageSeenPosition : Maybe Float
-    , gameInHandWinRate : Maybe Float
-    }
+get : String -> Database -> Maybe CardData
+get name (Database db) =
+    Dict.get name db
 
 
 decode : String -> String -> Result String Database
