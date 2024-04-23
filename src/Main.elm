@@ -13,7 +13,8 @@ import Html.Events as Events exposing (onClick)
 import Html.Keyed as Keyed
 import List.Extra as List
 import Round
-import Tuple exposing (second)
+import Signals
+import Tuple exposing (first, second)
 import Zipper
 
 
@@ -204,6 +205,7 @@ viewDeck model =
                 [ text "Entire deck" ]
             ]
         , viewCmcChart model
+        , viewSignalsChart model
         ]
 
 
@@ -226,6 +228,33 @@ viewCmcChart model =
             [ C.xLabels []
             , C.yLabels [ CA.withGrid ]
             , bars
+            ]
+        ]
+
+
+viewSignalsChart : ReadyModel -> Html Msg
+viewSignalsChart model =
+    let
+        signals =
+            Signals.inferSignals (model.deckProgress == EntireDeck) model.database model.draft
+
+        lines =
+            C.series (first >> toFloat)
+                [ C.interpolated (second >> .blue >> toFloat) [ CA.color CA.blue ] []
+                , C.interpolated (second >> .red >> toFloat) [ CA.color CA.red ] []
+                , C.interpolated (second >> .black >> toFloat) [ CA.color "black" ] []
+                , C.interpolated (second >> .green >> toFloat) [ CA.color CA.green ] []
+                , C.interpolated (second >> .white >> toFloat) [ CA.color "white" ] []
+                ]
+                signals
+    in
+    div [ class "m-4" ]
+        [ C.chart
+            [ CA.height 300
+            ]
+            [ C.xLabels []
+            , C.yLabels [ CA.withGrid ]
+            , lines
             ]
         ]
 
