@@ -2,12 +2,14 @@ module Card exposing
     ( CardData
     , CardDetails
     , CardPerformanceData
+    , CardPerformanceDistributions
     , CardType(..)
     , ManaColor(..)
     , ManaCost(..)
     , Power(..)
     , alpa
     , alsa
+    , calculatePerformanceDistributions
     , gihwr
     , iwd
     , manaCostToSymbol
@@ -16,6 +18,7 @@ module Card exposing
     )
 
 import Parser as P exposing ((|.), Parser, Trailing(..))
+import Stats exposing (NormalDistribution)
 
 
 type ManaColor
@@ -100,6 +103,41 @@ gihwr card =
 iwd : CardData -> Maybe Float
 iwd card =
     card.performance.improvementWhenDrawn
+
+
+type alias CardPerformanceDistributions =
+    { alsa : NormalDistribution
+    , alpa : NormalDistribution
+    , gihwr : NormalDistribution
+    , pickRate : NormalDistribution
+    , iwd : NormalDistribution
+    }
+
+
+calculatePerformanceDistributions : List CardData -> CardPerformanceDistributions
+calculatePerformanceDistributions cards =
+    let
+        pickRates =
+            List.map pickRate cards
+
+        alsaValues =
+            List.filterMap alsa cards
+
+        alpaValues =
+            List.filterMap alpa cards
+
+        gihwrValues =
+            List.filterMap gihwr cards
+
+        iwdValues =
+            List.filterMap iwd cards
+    in
+    { alsa = Stats.getNormalDistribution alsaValues
+    , alpa = Stats.getNormalDistribution alpaValues
+    , gihwr = Stats.getNormalDistribution gihwrValues
+    , pickRate = Stats.getNormalDistribution pickRates
+    , iwd = Stats.getNormalDistribution iwdValues
+    }
 
 
 type ManaCost

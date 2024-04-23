@@ -1,7 +1,7 @@
 module Main exposing (..)
 
 import Browser exposing (Document)
-import Card exposing (CardData, manaCostToSymbol)
+import Card exposing (CardData, CardPerformanceDistributions, calculatePerformanceDistributions, manaCostToSymbol)
 import Chart as C
 import Chart.Attributes as CA
 import Database
@@ -15,6 +15,7 @@ import Icon exposing (chevronDown, chevronUp)
 import List.Extra as List
 import Round
 import Signals
+import Stats exposing (zscore)
 import Tuple exposing (first, second)
 import Zipper
 
@@ -53,6 +54,7 @@ type alias ToolboxAccordion =
 type alias ReadyModel =
     { draft : Draft
     , database : Database.Database
+    , performanceDistributions : CardPerformanceDistributions
     , highlighted : Maybe CardData
     , flipHighlighted : Bool
     , focusStat : FocusStat
@@ -74,6 +76,7 @@ init flags =
             ( Ready
                 { draft = draftData
                 , database = database
+                , performanceDistributions = calculatePerformanceDistributions (Database.getAll database)
                 , highlighted = Nothing
                 , flipHighlighted = False
                 , focusStat = FocusPickRate
@@ -542,7 +545,7 @@ viewHighlightedCard model =
                         , onClick FlipHighlightedCard
                         ]
                         []
-                    , viewCardDetailedPerformance highlighted
+                    , viewCardDetailedPerformance model.performanceDistributions highlighted
                     ]
 
             Nothing ->
@@ -555,38 +558,90 @@ formatPercentage value =
     Round.round 2 (value * 100) ++ "%"
 
 
-viewCardDetailedPerformance : CardData -> Html Msg
-viewCardDetailedPerformance card =
+viewCardDetailedPerformance : CardPerformanceDistributions -> CardData -> Html Msg
+viewCardDetailedPerformance distributions card =
     let
-        makeCardFacts : CardData -> List ( String, String )
+        makeCardFacts : CardData -> List ( String, String, Float )
         makeCardFacts cardData =
-            [ ( "Pick rate"
-              , Just <|
-                    formatPercentage (Card.pickRate cardData)
-              )
-            , ( "GIHWR"
-              , Maybe.map formatPercentage (Card.gihwr cardData)
-              )
-            , ( "ALPA"
-              , Maybe.map (Round.round 2) (Card.alpa cardData)
-              )
-            , ( "ALSA"
-              , Maybe.map (Round.round 2) (Card.alsa cardData)
-              )
+            [ Just
+                ( "Pick rate"
+                , formatPercentage (Card.pickRate cardData)
+                , zscore (Card.pickRate cardData) distributions.pickRate
+                )
+            , Maybe.map
+                (\gihwr ->
+                    ( "GIHWR"
+                    , formatPercentage gihwr
+                    , zscore gihwr distributions.gihwr
+                    )
+                )
+                (Card.gihwr cardData)
+            , Maybe.map
+                (\alpa ->
+                    ( "ALPA"
+                    , Round.round 2 alpa
+                    , negate (zscore alpa distributions.alpa)
+                    )
+                )
+                (Card.alpa cardData)
+            , Maybe.map
+                (\alsa ->
+                    ( "ALSA"
+                    , Round.round 2 alsa
+                    , negate (zscore alsa distributions.alsa)
+                    )
+                )
+                (Card.alsa cardData)
+            , Maybe.map
+                (\iwd ->
+                    ( "IWD"
+                    , Round.round 2 iwd
+                    , zscore iwd distributions.iwd
+                    )
+                )
+                (Card.iwd cardData)
             ]
-                |> List.filterMap (\( label, value ) -> Maybe.map (\v -> ( label, v )) value)
+                |> List.filterMap identity
 
-        viewFact : ( String, String ) -> Html Msg
-        viewFact ( label, value ) =
+        viewFact : ( String, String, Float ) -> Html Msg
+        viewFact ( label, value, zscore ) =
             div
-                [ class "" ]
-                [ div [] [ text label ]
-                , div [] [ text value ]
+                [ classList
+                    [ ( "rounded", True )
+                    ]
+                ]
+                [ div [ class "text-white" ] [ text label ]
+                , div
+                    [ classList
+                        [ ( "bg-" ++ characteriseZScore zscore ++ "-500", True )
+                        , ( "rounded text-xl font-medium p-2", True )
+                        ]
+                    ]
+                    [ text value ]
                 ]
     in
     div
-        [ class "" ]
+        [ class "grid grid-cols-2 gap-4 rounded mt-4" ]
         (List.map viewFact (makeCardFacts card))
+
+
+characteriseZScore : Float -> String
+characteriseZScore x =
+    -- assume up is good
+    if x < -1 then
+        "red"
+
+    else if x < -0.5 then
+        "yellow"
+
+    else if x > 1 then
+        "purple"
+
+    else if x > 0.5 then
+        "green"
+
+    else
+        "gray"
 
 
 viewKeyedCard : ReadyModel -> Bool -> Draft.PickCard -> ( String, Html Msg )

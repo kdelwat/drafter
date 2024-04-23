@@ -1,4 +1,4 @@
-module Database exposing (Database, decode, get)
+module Database exposing (Database, decode, get, getAll)
 
 import Card exposing (CardData, CardDetails, CardPerformanceData, CardType(..), ManaColor(..), Power(..), parseManaCost)
 import Dict exposing (Dict)
@@ -14,6 +14,11 @@ type Database
 get : String -> Database -> Maybe CardData
 get name (Database db) =
     Dict.get name db
+
+
+getAll : Database -> List CardData
+getAll (Database db) =
+    Dict.values db
 
 
 decode : String -> String -> Result String Database
