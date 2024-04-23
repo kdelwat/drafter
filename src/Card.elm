@@ -45,7 +45,8 @@ type alias CardData =
 
 
 type alias CardDetails =
-    { cmc : Int
+    { name : String
+    , cmc : Int
     , cardType : CardType
     , typeLine : String
     , oracleText : Maybe String

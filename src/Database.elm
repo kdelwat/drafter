@@ -140,6 +140,7 @@ decodeCardDetails =
     Decode.map2 pair
         (Decode.field "name" Decode.string)
         (Decode.succeed CardDetails
+            |> required "name" Decode.string
             |> required "cmc" Decode.int
             |> required "type_line" decodeCardType
             |> required "type_line" Decode.string

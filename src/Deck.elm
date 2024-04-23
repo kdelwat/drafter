@@ -1,4 +1,4 @@
-module Deck exposing (Deck, cmcCurve, fromDraft)
+module Deck exposing (Deck, DeckSortMethod(..), cmcCurve, decklist, fromDraft)
 
 import Card exposing (CardData)
 import Database exposing (Database)
@@ -41,3 +41,25 @@ cmcCurve deck =
         |> List.map (\cmc -> ( cmc, List.count (\x -> x == cmc) cmcs ))
     )
         ++ [ ( maxBucket, List.count (\x -> x >= maxBucket) cmcs ) ]
+
+
+type DeckSortMethod
+    = SortByPickNumber
+    | SortByName
+    | SortByCMC
+
+
+decklist : DeckSortMethod -> Deck -> List CardData
+decklist sortBy deck =
+    case sortBy of
+        SortByPickNumber ->
+            -- Pick order is default sort order
+            deck.cards
+
+        SortByName ->
+            deck.cards
+                |> List.sortBy (.details >> .name)
+
+        SortByCMC ->
+            deck.cards
+                |> List.sortBy (.details >> .cmc)
