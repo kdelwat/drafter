@@ -19,5 +19,10 @@ module.exports = {
         'bg-red-500',
         'bg-green-500',
         'bg-purple-500',
+        'bg-gray-100',
+        'bg-yellow-100',
+        'bg-red-100',
+        'bg-green-100',
+        'bg-purple-100',
     ]
 };
