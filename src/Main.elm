@@ -306,7 +306,11 @@ viewDraft model =
         viewFocusStatButton s =
             button
                 [ onClick (SetFocusStat s)
-                , classList [ ( "bg-slate-900 rounded text-white p-2 shadow mr-2 mb-2", True ), ( "bg-slate-500 shadow-inset", model.focusStat == s ) ]
+                , classList
+                    [ ( "rounded text-white font-medium p-2 shadow mr-2 mb-2", True )
+                    , ( "bg-slate-300 text-slate-900 shadow-inset", model.focusStat == s )
+                    , ( "bg-slate-900", model.focusStat /= s )
+                    ]
                 ]
                 [ text <|
                     case s of
