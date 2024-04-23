@@ -16,8 +16,8 @@ type alias CardsSeenPerColor =
     }
 
 
-inferSignals : Bool -> Database -> Draft -> List ( Int, CardsSeenPerColor )
-inferSignals includeWholeDeck db draft =
+inferSignalCounts : Bool -> Database -> Draft -> List ( Int, CardsSeenPerColor )
+inferSignalCounts includeWholeDeck db draft =
     let
         numberOfPicks =
             if includeWholeDeck then
@@ -31,6 +31,52 @@ inferSignals includeWholeDeck db draft =
     in
     List.range 0 (numberOfPicks - 1)
         |> List.map (\i -> ( i, countCardsInPicks db (List.take (i + 1) relevantPicks) ))
+
+
+type alias CardsSeenPerColorDelta =
+    { white : Float
+    , blue : Float
+    , black : Float
+    , red : Float
+    , green : Float
+    }
+
+
+inferSignalDelta : Bool -> Database -> Draft -> List ( Int, CardsSeenPerColorDelta )
+inferSignalDelta includeWholeDeck db draft =
+    let
+        numberOfPicks =
+            Zipper.length draft
+
+        expectedCountPerPick =
+            List.range 0 (numberOfPicks - 1) |> List.map expectedCardsSeenPerColor
+    in
+    List.zip (inferSignalCounts includeWholeDeck db draft) expectedCountPerPick
+        |> List.map
+            (\( ( pickNumber, cardsSeen ), expectedCount ) ->
+                ( pickNumber
+                , { white = toFloat cardsSeen.white - expectedCount
+                  , blue = toFloat cardsSeen.blue - expectedCount
+                  , black = toFloat cardsSeen.black - expectedCount
+                  , red = toFloat cardsSeen.red - expectedCount
+                  , green = toFloat cardsSeen.green - expectedCount
+                  }
+                )
+            )
+
+
+expectedCardsSeen : Int -> Int
+expectedCardsSeen pickNumber =
+    if pickNumber == 0 then
+        14
+
+    else
+        (14 - modBy 14 pickNumber) + expectedCardsSeen (pickNumber - 1)
+
+
+expectedCardsSeenPerColor : Int -> Float
+expectedCardsSeenPerColor pickNumber =
+    toFloat (expectedCardsSeen pickNumber) / 5.0
 
 
 countCardsInPicks : Database -> List Pick -> CardsSeenPerColor

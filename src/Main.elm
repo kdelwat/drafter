@@ -206,6 +206,7 @@ viewDeck model =
             ]
         , viewCmcChart model
         , viewSignalsChart model
+        , viewSignalsDeltaChart model
         ]
 
 
@@ -236,7 +237,7 @@ viewSignalsChart : ReadyModel -> Html Msg
 viewSignalsChart model =
     let
         signals =
-            Signals.inferSignals (model.deckProgress == EntireDeck) model.database model.draft
+            Signals.inferSignalCounts (model.deckProgress == EntireDeck) model.database model.draft
 
         lines =
             C.series (first >> toFloat)
@@ -245,6 +246,33 @@ viewSignalsChart model =
                 , C.interpolated (second >> .black >> toFloat) [ CA.color "black" ] []
                 , C.interpolated (second >> .green >> toFloat) [ CA.color CA.green ] []
                 , C.interpolated (second >> .white >> toFloat) [ CA.color "white" ] []
+                ]
+                signals
+    in
+    div [ class "m-4" ]
+        [ C.chart
+            [ CA.height 300
+            ]
+            [ C.xLabels []
+            , C.yLabels [ CA.withGrid ]
+            , lines
+            ]
+        ]
+
+
+viewSignalsDeltaChart : ReadyModel -> Html Msg
+viewSignalsDeltaChart model =
+    let
+        signals =
+            Signals.inferSignalDelta (model.deckProgress == EntireDeck) model.database model.draft
+
+        lines =
+            C.series (first >> toFloat)
+                [ C.interpolated (second >> .blue) [ CA.color CA.blue ] []
+                , C.interpolated (second >> .red) [ CA.color CA.red ] []
+                , C.interpolated (second >> .black) [ CA.color "black" ] []
+                , C.interpolated (second >> .green) [ CA.color CA.green ] []
+                , C.interpolated (second >> .white) [ CA.color "white" ] []
                 ]
                 signals
     in
