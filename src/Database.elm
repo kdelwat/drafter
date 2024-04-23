@@ -1,6 +1,6 @@
 module Database exposing (Database, decode, get)
 
-import Card exposing (CardData, CardDetails, CardPerformanceData, CardType(..), ManaColor(..), Power(..))
+import Card exposing (CardData, CardDetails, CardPerformanceData, CardType(..), ManaColor(..), Power(..), parseManaCost)
 import Dict exposing (Dict)
 import Json.Decode as Decode exposing (Decoder, decodeString)
 import Json.Decode.Pipeline exposing (optional, required)
@@ -148,6 +148,18 @@ decodeCardDetails =
             |> optional "power" (Decode.nullable decodePower) Nothing
             |> optional "toughness" (Decode.nullable decodePower) Nothing
             |> required "colors" (Decode.list decodeManaColor)
+            |> required "mana_cost"
+                (Decode.string
+                    |> Decode.andThen
+                        (\s ->
+                            case parseManaCost s of
+                                Just m ->
+                                    Decode.succeed (Just m)
+
+                                Nothing ->
+                                    Decode.succeed Nothing
+                        )
+                )
         )
 
 

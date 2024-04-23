@@ -1,7 +1,7 @@
 module Main exposing (..)
 
 import Browser exposing (Document)
-import Card exposing (CardData)
+import Card exposing (CardData, manaCostToSymbol)
 import Chart as C
 import Chart.Attributes as CA
 import Database
@@ -270,10 +270,21 @@ viewDeckList model =
         decklist =
             ul [] (List.map viewCard deck)
 
+        viewManaCost : CardData -> Html Msg
+        viewManaCost card =
+            case card.details.manaCost of
+                Just xs ->
+                    span [ class "flex" ] (List.map (\x -> span [ class ("w-4 h-4 block " ++ manaCostToSymbol x) ] []) xs)
+
+                Nothing ->
+                    span
+                        []
+                        [ text "?" ]
+
         viewCard : CardData -> Html Msg
         viewCard card =
-            li [ class "" ]
-                [ text card.details.name ]
+            li [ class "flex items-center gap-2 text-white justify-between" ]
+                [ span [ class "truncate" ] [ text card.details.name ], viewManaCost card ]
     in
     div [ class "mb-2 w-full" ]
         [ button
@@ -291,7 +302,7 @@ viewDeckList model =
             ]
         , if model.toolboxAccordion.deckList then
             div [ class "py-2" ]
-                [ decklist
+                [ div [ class "max-h-[400px] overflow-y-auto pr-2" ] [ decklist ]
                 ]
 
           else
