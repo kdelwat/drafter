@@ -59,6 +59,7 @@ type alias CardDetails =
     , toughness : Maybe Power
     , colors : List ManaColor
     , manaCost : Maybe (List ManaCost)
+    , imageUrl : String
     }
 
 

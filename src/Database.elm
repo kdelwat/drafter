@@ -160,6 +160,7 @@ decodeCardDetails =
                                     Decode.succeed Nothing
                         )
                 )
+            |> required "image_uris" (Decode.field "large" Decode.string)
         )
 
 
