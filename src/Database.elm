@@ -42,8 +42,9 @@ createDatabase performanceData detailsData =
 
 decodePerformanceData : Decoder (Dict String CardPerformanceData)
 decodePerformanceData =
-    Decode.field "card_performance_data"
-        (Decode.dict decodeCardPerformance)
+    Decode.list decodeCardPerformance
+        |> Decode.map Dict.fromList
+        |> Decode.map (Debug.log "perf")
 
 
 decodeSetData : Decoder (Dict String CardDetails)
@@ -52,14 +53,67 @@ decodeSetData =
         |> Decode.map Dict.fromList
 
 
-decodeCardPerformance : Decoder CardPerformanceData
+decodeCardPerformance : Decoder ( String, CardPerformanceData )
 decodeCardPerformance =
-    Decode.succeed CardPerformanceData
-        |> required "total_times_seen" Decode.int
-        |> required "total_times_picked" Decode.int
-        |> required "avg_pick_position" (Decode.nullable Decode.float)
-        |> required "avg_seen_position" (Decode.nullable Decode.float)
-        |> required "game_in_hand_win_rate" (Decode.nullable Decode.float)
+    Decode.map2 pair
+        (Decode.field "Name" Decode.string)
+        (Decode.succeed CardPerformanceData
+            |> required "# Seen" decodeIntString
+            |> required "# Picked" decodeIntString
+            |> required "ATA" decodeMaybeFloatString
+            |> required "ALSA" decodeMaybeFloatString
+            |> required "GIH WR" decodeMaybePercentageString
+        )
+
+
+decodeIntString : Decoder Int
+decodeIntString =
+    Decode.string
+        |> Decode.andThen
+            (\s ->
+                case String.toInt s of
+                    Just i ->
+                        Decode.succeed i
+
+                    Nothing ->
+                        Decode.fail "Invalid integer"
+            )
+
+
+decodeMaybeFloatString : Decoder (Maybe Float)
+decodeMaybeFloatString =
+    Decode.string
+        |> Decode.andThen
+            (\s ->
+                if s == "" then
+                    Decode.succeed Nothing
+
+                else
+                    case String.toFloat s of
+                        Just i ->
+                            Decode.succeed (Just i)
+
+                        Nothing ->
+                            Decode.succeed Nothing
+            )
+
+
+decodeMaybePercentageString : Decoder (Maybe Float)
+decodeMaybePercentageString =
+    Decode.string
+        |> Decode.andThen
+            (\s ->
+                if s == "" then
+                    Decode.succeed Nothing
+
+                else
+                    case String.toFloat (String.replace "%" "" s) of
+                        Just i ->
+                            Decode.succeed (Just (i / 100))
+
+                        Nothing ->
+                            Decode.succeed Nothing
+            )
 
 
 decodeCardDetails : Decoder ( String, CardDetails )

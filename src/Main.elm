@@ -59,9 +59,9 @@ type alias ErrorModel =
     }
 
 
-init : { setData : String, draftData : String } -> ( Model, Cmd Msg )
+init : { setData : String, draftData : String, cardRatings : String } -> ( Model, Cmd Msg )
 init flags =
-    case ( Draft.decode flags.draftData, Database.decode flags.setData flags.draftData ) of
+    case ( Draft.decode flags.draftData, Database.decode flags.setData flags.cardRatings ) of
         ( Ok draftData, Ok database ) ->
             ( Ready
                 { draft = draftData
