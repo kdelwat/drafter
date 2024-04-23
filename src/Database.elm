@@ -63,7 +63,26 @@ decodeCardPerformance =
             |> required "ATA" decodeMaybeFloatString
             |> required "ALSA" decodeMaybeFloatString
             |> required "GIH WR" decodeMaybePercentageString
+            |> required "IWD" decodeImprovementWhenDrawn
         )
+
+
+decodeImprovementWhenDrawn : Decoder (Maybe Float)
+decodeImprovementWhenDrawn =
+    Decode.string
+        |> Decode.andThen
+            (\s ->
+                if s == "" then
+                    Decode.succeed Nothing
+
+                else
+                    case String.toFloat (String.replace "pp" "" s) of
+                        Just i ->
+                            Decode.succeed (Just i)
+
+                        Nothing ->
+                            Decode.succeed Nothing
+            )
 
 
 decodeIntString : Decoder Int

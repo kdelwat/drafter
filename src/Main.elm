@@ -42,6 +42,7 @@ type FocusStat
     | FocusALPA
     | FocusGIHWR
     | FocusPickRate
+    | FocusIWD
 
 
 type alias ReadyModel =
@@ -325,6 +326,9 @@ viewDraft model =
 
                         FocusALSA ->
                             "ALSA"
+
+                        FocusIWD ->
+                            "IWD"
                 ]
     in
     -- Making this a keyed node forces Elm to recreate each card when the card name changes,
@@ -338,6 +342,7 @@ viewDraft model =
             , viewFocusStatButton FocusALPA
             , viewFocusStatButton FocusGIHWR
             , viewFocusStatButton FocusALSA
+            , viewFocusStatButton FocusIWD
             ]
         ]
 
@@ -435,6 +440,9 @@ viewKeyedCard model wasChosen { name, frontImage, backImage } =
 
                 FocusPickRate ->
                     Maybe.map (formatPercentage << Card.pickRate) stats
+
+                FocusIWD ->
+                    Maybe.map (Round.round 2) (Maybe.andThen Card.iwd stats)
     in
     ( name
     , div
