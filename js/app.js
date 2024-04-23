@@ -1,5 +1,5 @@
-import setData from "../data/otj.json";
-import draftData from "../data/example_draft.json";
+import setData from "../data/mkm.json";
+import draftData from "../data/draft_mkm.json";
 
 import {Elm} from '../src/Main.elm';
 

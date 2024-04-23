@@ -36,7 +36,7 @@ type alias CardDetails =
     { cmc : Int
     , cardType : CardType
     , typeLine : String
-    , oracleText : String
+    , oracleText : Maybe String
     , power : Maybe Power
     , toughness : Maybe Power
     , colors : List ManaColor

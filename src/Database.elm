@@ -70,7 +70,7 @@ decodeCardDetails =
             |> required "cmc" Decode.int
             |> required "type_line" decodeCardType
             |> required "type_line" Decode.string
-            |> required "oracle_text" Decode.string
+            |> optional "oracle_text" (Decode.nullable Decode.string) Nothing
             |> optional "power" (Decode.nullable decodePower) Nothing
             |> optional "toughness" (Decode.nullable decodePower) Nothing
             |> required "colors" (Decode.list decodeManaColor)
