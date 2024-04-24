@@ -1,5 +1,6 @@
-module API exposing (getSets)
+module API exposing (getSetData, getSets)
 
+import Database exposing (Database)
 import Http
 import Json.Decode as Decode
 
@@ -23,6 +24,19 @@ getSets onSuccess =
                 (Decode.field "sets"
                     (Decode.list Decode.string)
                 )
+        }
+
+
+getSetData : String -> (Result String ( String, Maybe Database ) -> msg) -> Cmd msg
+getSetData setCode onSuccess =
+    Http.request
+        { method = "GET"
+        , headers = []
+        , url = makeApiUrl [ "sets", setCode ]
+        , body = Http.emptyBody
+        , expect = Http.expectJson (Result.mapError httpErrorToString >> onSuccess) Database.decoder
+        , timeout = Nothing
+        , tracker = Just setCode
         }
 
 

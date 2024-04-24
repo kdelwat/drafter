@@ -1,4 +1,4 @@
-module Database exposing (Database, decode, get, getAll)
+module Database exposing (Database, decode, decoder, get, getAll)
 
 import Card exposing (CardData, CardDetails, CardPerformanceData, CardType(..), ManaColor(..), Power(..), parseManaCost)
 import Dict exposing (Dict)
@@ -23,21 +23,21 @@ getAll (Database db) =
 
 decode : String -> Result String ( String, Maybe Database )
 decode setData =
-    let
-        decoder : Decoder ( String, Maybe Database )
-        decoder =
-            Decode.map2 pair
-                (Decode.field "code" Decode.string)
-                (Decode.field "data"
-                    (Decode.nullable
-                        (Decode.map2 createDatabase
-                            (Decode.field "ratings" decodePerformanceData)
-                            (Decode.field "cards" decodeSetData)
-                        )
-                    )
-                )
-    in
     decodeString decoder setData |> Result.mapError Decode.errorToString
+
+
+decoder : Decoder ( String, Maybe Database )
+decoder =
+    Decode.map2 pair
+        (Decode.field "code" Decode.string)
+        (Decode.field "data"
+            (Decode.nullable
+                (Decode.map2 createDatabase
+                    (Decode.field "ratings" decodePerformanceData)
+                    (Decode.field "cards" decodeSetData)
+                )
+            )
+        )
 
 
 createDatabase : Dict String CardPerformanceData -> Dict String CardDetails -> Database
@@ -56,7 +56,6 @@ decodePerformanceData : Decoder (Dict String CardPerformanceData)
 decodePerformanceData =
     Decode.list decodeCardPerformance
         |> Decode.map Dict.fromList
-        |> Decode.map (Debug.log "perf")
 
 
 decodeSetData : Decoder (Dict String CardDetails)
