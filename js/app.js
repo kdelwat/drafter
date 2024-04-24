@@ -53,5 +53,10 @@ openDBRequest.onsuccess = (event) => {
             app.ports.receiveDoesSetHaveLocalData.send(JSON.stringify(data));
         })
     });
+
+    app.ports.sendSaveLocalData.subscribe((setData) => {
+        console.log("SAVE");
+        console.log(setData);
+    })
 };
 

@@ -207,7 +207,9 @@ update msg model =
                     )
 
                 IOGotSetData (Ok ( setCode, Just database )) ->
-                    ( ChooseSet { mdl | sets = Maybe.map (Dict.insert setCode (HasLocalData database)) mdl.sets }, Cmd.none )
+                    ( ChooseSet { mdl | sets = Maybe.map (Dict.insert setCode (HasLocalData database)) mdl.sets }
+                    , sendSaveLocalData (Database.encode ( setCode, database ))
+                    )
 
                 IOGotSetData (Err e) ->
                     ( Error { error = "Error fetching remote set data (" ++ e ++ ")" }, Cmd.none )
