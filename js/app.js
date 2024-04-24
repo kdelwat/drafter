@@ -33,6 +33,17 @@ function saveSetData(db, setData) {
     };
 }
 
+function getAllLocalSets(db, callback) {
+    const transaction = db.transaction(["sets"], "readwrite");
+
+    const objectStore = transaction.objectStore("sets");
+
+    objectStore.getAll().onsuccess = (event) => {
+        callback(event.target.result.map((set) => set.code));
+    };
+
+}
+
 const openDBRequest = indexedDB.open("set_database", 2);
 
 openDBRequest.onerror = (event) => {
@@ -48,25 +59,26 @@ openDBRequest.onupgradeneeded = (event) => {
 
 openDBRequest.onsuccess = (event) => {
     const database = event.target.result;
-    const app = Elm.Main.init({
-        node: document.getElementById('myapp'),
-        flags: {
-            setData: JSON.stringify(setData),
-            draftData: JSON.stringify(draftData),
-            cardRatings: JSON.stringify(cardRatings)
-        }
-    });
-    console.log(app);
-    console.log(app.ports)
 
-    app.ports.sendDoesSetHaveLocalData.subscribe((setCode) => {
-        getSetData(database, setCode, (data) => {
-            app.ports.receiveDoesSetHaveLocalData.send(JSON.stringify(data));
+    getAllLocalSets(database, (sets) => {
+        const app = Elm.Main.init({
+            node: document.getElementById('myapp'),
+            flags: {
+                sets: sets,
+                draftData: JSON.stringify(draftData),
+            }
+        });
+
+        app.ports.sendDoesSetHaveLocalData.subscribe((setCode) => {
+            getSetData(database, setCode, (data) => {
+                app.ports.receiveDoesSetHaveLocalData.send(JSON.stringify(data));
+            })
+        });
+
+        app.ports.sendSaveLocalData.subscribe((setData) => {
+            saveSetData(database, setData);
         })
-    });
 
-    app.ports.sendSaveLocalData.subscribe((setData) => {
-        saveSetData(database, setData);
     })
 };
 
