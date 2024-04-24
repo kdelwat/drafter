@@ -69,9 +69,9 @@ def read_item(set_name: str):
     if set_name not in discover_sets():
         return {"error": "Set not found"}
 
-    card_ratings_path = os.path.join("data", "sets", set_name, "card-ratings-all.json")
+    card_data_path = os.path.join("data", "sets", set_name, "card-data.json")
 
-    with open(card_ratings_path) as f:
+    with open(card_data_path) as f:
         card_data = json.load(f)
 
     card_ratings_path = os.path.join("data", "sets", set_name, "card-ratings-all.json")
