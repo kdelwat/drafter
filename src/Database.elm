@@ -21,20 +21,26 @@ getAll (Database db) =
     Dict.values db
 
 
-decode : String -> String -> Result String Database
-decode setData draftData =
-    case ( decodeString decodeSetData setData, decodeString decodePerformanceData draftData ) of
-        ( Ok set, Ok draft ) ->
-            Ok (createDatabase draft set |> Database)
+decode : String -> Result String ( String, Maybe Database )
+decode setData =
+    let
+        decoder : Decoder ( String, Maybe Database )
+        decoder =
+            Decode.map2 pair
+                (Decode.field "code" Decode.string)
+                (Decode.field "data"
+                    (Decode.nullable
+                        (Decode.map2 createDatabase
+                            (Decode.field "ratings" decodePerformanceData)
+                            (Decode.field "cards" decodeSetData)
+                        )
+                    )
+                )
+    in
+    decodeString decoder setData |> Result.mapError Decode.errorToString
 
-        ( Err err, _ ) ->
-            Err <| Decode.errorToString err
 
-        ( _, Err err ) ->
-            Err <| Decode.errorToString err
-
-
-createDatabase : Dict String CardPerformanceData -> Dict String CardDetails -> Dict String CardData
+createDatabase : Dict String CardPerformanceData -> Dict String CardDetails -> Database
 createDatabase performanceData detailsData =
     Dict.merge
         (\_ _ cardData -> cardData)
@@ -43,6 +49,7 @@ createDatabase performanceData detailsData =
         performanceData
         detailsData
         Dict.empty
+        |> Database
 
 
 decodePerformanceData : Decoder (Dict String CardPerformanceData)
