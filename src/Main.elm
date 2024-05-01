@@ -5,6 +5,7 @@ import Browser exposing (Document)
 import Card exposing (CardData, CardPerformanceDistributions, calculatePerformanceDistributions, manaCostToSymbol)
 import Chart as C
 import Chart.Attributes as CA
+import Components.Button as Button
 import Database
 import Deck
 import Dict exposing (Dict)
@@ -342,22 +343,25 @@ viewChooseSet model =
                     text "Loading..."
 
                 NoLocalData ->
-                    button [ onClick (IOFetchSetData setCode) ] [ text "Download" ]
+                    Button.make "Download" (IOFetchSetData setCode) |> Button.view
 
                 HasLocalData database ->
-                    button [ onClick (StartDraft setCode database) ] [ text "Open" ]
+                    Button.make "Open" (StartDraft setCode database) |> Button.view
     in
     div [ class "w-full h-full bg-slate-100 flex justify-center items-center" ]
-        [ div [ class "max-w-2xl max-h-2xl" ]
-            [ ul []
+        [ div [ class "max-w-2xl max-h-2xl bg-slate-500 rounded-lg p-6 shadow-xl" ]
+            [ ul [ class "divide-y divide-slate-600" ]
                 (List.map
                     (\s ->
-                        case Dict.get s model.sets of
-                            Just setStatus ->
-                                li [] [ text s, viewLoadStatus s setStatus ]
+                        li [ class "py-2 text-white flex gap-2 items-center space-between w-full" ] <|
+                            case Dict.get s model.sets of
+                                Just setStatus ->
+                                    [ span [ class "grow" ] [ text (String.toUpper s) ]
+                                    , viewLoadStatus s setStatus
+                                    ]
 
-                            Nothing ->
-                                p [] [ text "Loading..." ]
+                                Nothing ->
+                                    [ text "Loading..." ]
                     )
                     (Dict.keys model.sets)
                 )
