@@ -1,6 +1,4 @@
-import setData from "../data/sets/mkm/card-data.json";
-import draftData from "../data/draft_mkm.json";
-import cardRatings from "../data/sets/mkm/card-ratings-all.json";
+import draftData from "../data/draft_okr_bad.json";
 
 import {Elm} from '../src/Main.elm';
 
