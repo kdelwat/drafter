@@ -32,7 +32,7 @@ def find_card_with_dual_faces(all_card_data, name):
 
 
 def main():
-    with open("oracle-cards-20240421210231.json") as f:
+    with open("oracle-cards-20250222221022.json") as f:
         all_card_data = json.load(f)
 
     for set in discover_sets():

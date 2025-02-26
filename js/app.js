@@ -1,4 +1,4 @@
-import draftData from "../data/draft_okr_bad.json";
+import draftData from "../data/draft_dft.json";
 
 import {Elm} from '../src/Main.elm';
 
