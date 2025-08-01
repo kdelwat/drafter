@@ -75,7 +75,8 @@ fuzzPower : Fuzzer Power
 fuzzPower =
     Fuzz.oneOf
         [ Fuzz.constant VariablePower
-        , Fuzz.int |> Fuzz.map ConstantPower
+        , Fuzz.intAtLeast 0 |> Fuzz.map ConstantPower
+        , Fuzz.intAtLeast 0 |> Fuzz.map ConstantPlusVariablePower
         ]
 
 

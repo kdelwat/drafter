@@ -1,15 +1,38 @@
-# Parcel, Tailwind CSS and Elm boilerplate
+# Drafter
 
-The corresponding blog post can be found [on my blog: Using Parcel JS with Tailwind CSS, Elm Lang and Elm Spa](https://vincent.jousse.org/blog/en/2021-09-21-parcel-tailwind-css-elm-lang-elm-spa).
+# UI
 
-## Installing
+Install with `npm install`.
 
-    npm install
+Run with `npm run start`.
 
-## Running DEV env
+Build with `npm run build`.
 
-    npm run start
+## Backend
 
-## Building
+## Adding a new set
 
-    npm run build
+0. Create a new folder in data/sets
+
+Named after the set code, e.g. `data/sets/eoe`.
+
+1. Download card ratings
+
+Log in to 17lands, go to card data, select the set, premier draft format, and top users, then switch to table view.
+
+Click export and download the CSV file.
+
+Save to `data/sets/<CODE>/card-ratings-all.csv`
+
+2. Download updated card data from Scryfall
+
+Go to https://scryfall.com/docs/api/bulk-data and download the Oracle Cards JSON file.
+
+Move it to `data/cards/oracle-cards.json`.
+
+3. Generate the set data
+
+```bash
+cd data
+python generate_card_ratings.py
+```

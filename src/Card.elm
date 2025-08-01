@@ -14,10 +14,11 @@ module Card exposing
     , iwd
     , manaCostToSymbol
     , parseManaCost
+    , parsePower
     , pickRate
     )
 
-import Parser as P exposing ((|.), Parser, Trailing(..))
+import Parser as P exposing ((|.), (|=), Parser, Trailing(..))
 import Stats exposing (NormalDistribution)
 
 
@@ -43,6 +44,7 @@ type CardType
 
 type Power
     = ConstantPower Int
+    | ConstantPlusVariablePower Int
     | VariablePower
 
 
@@ -368,3 +370,32 @@ manaCostToSymbol c =
 
         _ ->
             ""
+
+
+parsePower : String -> Maybe Power
+parsePower str =
+    case P.run powerP str of
+        Ok result ->
+            Just result
+
+        Err _ ->
+            Nothing
+
+
+powerP : Parser Power
+powerP =
+    let
+        variablePowerP =
+            P.succeed VariablePower |. P.backtrackable (P.keyword "*")
+
+        constantPlusVariablePowerP =
+            P.succeed ConstantPlusVariablePower |= P.backtrackable P.int |. P.backtrackable (P.keyword "+*")
+
+        constantPowerP =
+            P.succeed ConstantPower |= P.int
+    in
+    P.oneOf
+        [ variablePowerP
+        , constantPlusVariablePowerP
+        , constantPowerP
+        ]
