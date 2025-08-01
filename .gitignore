@@ -7,3 +7,4 @@ elm-stuff/
 /data/cards/
 /data/sets/
 /data/drafts/
+/server/__pycache__/
