@@ -1,8 +1,10 @@
-module API exposing (getSetData, getSets)
+module API exposing (getDrafts, getSetData, getSets)
 
 import Database exposing (Database)
+import DraftMeta exposing (DraftMeta)
 import Http
 import Json.Decode as Decode
+import Url.Builder as UrlB
 
 
 apiUrl : String
@@ -37,6 +39,18 @@ getSetData setCode onSuccess =
         , expect = Http.expectJson (Result.mapError httpErrorToString >> onSuccess) Database.decoder
         , timeout = Nothing
         , tracker = Just setCode
+        }
+
+
+getDrafts : String -> (Result String (List DraftMeta) -> msg) -> Cmd msg
+getDrafts historyUrl onSuccess =
+    Http.get
+        { url = apiUrl ++ UrlB.absolute [ "drafts" ] [ UrlB.string "history" historyUrl ]
+        , expect =
+            Http.expectJson (Result.mapError httpErrorToString >> onSuccess)
+                (Decode.field "drafts"
+                    (Decode.list DraftMeta.decoder)
+                )
         }
 
 
