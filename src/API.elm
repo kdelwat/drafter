@@ -1,4 +1,4 @@
-module API exposing (getDrafts, getSetData, getSets)
+module API exposing (getDraft, getDrafts, getSetData, getSets)
 
 import Database exposing (Database)
 import DraftMeta exposing (DraftMeta)
@@ -51,6 +51,15 @@ getDrafts historyUrl onSuccess =
                 (Decode.field "drafts"
                     (Decode.list DraftMeta.decoder)
                 )
+        }
+
+
+getDraft : String -> (Result String DraftMeta -> msg) -> Cmd msg
+getDraft draftID onSuccess =
+    Http.get
+        { url = "https://www.17lands.com" ++ UrlB.absolute [ "data", "draft" ] [ UrlB.string "draft_id" draftID ]
+        , expect =
+            Http.expectJson (Result.mapError httpErrorToString >> onSuccess) DraftMeta.decoder
         }
 
 

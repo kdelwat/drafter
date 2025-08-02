@@ -29,7 +29,7 @@ decode x =
 
 decodeDraft : Decoder Draft
 decodeDraft =
-    Decode.field "picks" (Decode.list decodePick)
+    Decode.list decodePick
         |> Decode.map Zipper.fromList
         |> Decode.andThen
             (\z ->

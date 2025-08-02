@@ -56,14 +56,6 @@ function getAllLocalSets(db, callback) {
 
 }
 
-function getSavedEventHistoryUrl() {
-    return localStorage.getItem("eventHistoryURL");
-}
-
-function putSavedEventHistoryUrl(url) {
-    return localStorage.getItem("eventHistoryURL", url);
-}
-
 const openDBRequest = indexedDB.open("set_database", 2);
 
 openDBRequest.onerror = (event) => {
@@ -86,7 +78,6 @@ openDBRequest.onsuccess = (event) => {
             flags: {
                 sets: sets,
                 draftData: JSON.stringify(draftData),
-                eventHistoryUrl: getSavedEventHistoryUrl()
             }
         });
 
@@ -102,10 +93,6 @@ openDBRequest.onsuccess = (event) => {
 
         app.ports.sendDeleteLocalData.subscribe((setCode) => {
             deleteSetData(database, setCode, (setCode) => app.ports.receiveDidDeleteLocalData.send(setCode))
-        });
-
-        app.ports.sendSaveEventHistoryUrl.subscribe((url) => {
-            putSavedEventHistoryUrl(url);
         });
     })
 };

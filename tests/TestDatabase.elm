@@ -1,6 +1,6 @@
 module TestDatabase exposing (..)
 
-import Card exposing (CardData, CardDetails, CardPerformanceData, CardType(..), ManaColor(..), ManaCost(..), Power(..))
+import Card exposing (CardData, CardDetails, CardPerformanceData, CardType(..), ManaColor(..), ManaCost(..), Power(..), Rarity(..))
 import Database exposing (Database)
 import Expect
 import Fuzz exposing (Fuzzer)
@@ -55,6 +55,7 @@ fuzzCardDetails name =
         |> Fuzz.andMap (Fuzz.constant "{X}{R}")
         |> Fuzz.andMap (Fuzz.constant (Just [ X, Color Red ]))
         |> Fuzz.andMap Fuzz.string
+        |> Fuzz.andMap fuzzRarity
 
 
 fuzzCardType : Fuzzer CardType
@@ -77,6 +78,16 @@ fuzzPower =
         [ Fuzz.constant VariablePower
         , Fuzz.intAtLeast 0 |> Fuzz.map ConstantPower
         , Fuzz.intAtLeast 0 |> Fuzz.map ConstantPlusVariablePower
+        ]
+
+
+fuzzRarity : Fuzzer Rarity
+fuzzRarity =
+    Fuzz.oneOfValues
+        [ Common
+        , Uncommon
+        , Rare
+        , Mythic
         ]
 
 
