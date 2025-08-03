@@ -1,5 +1,8 @@
 # Drafter
 
+> [!TIP]
+> Access a hosted version of Drafter [here](https://drafter.cadelwatson.com).
+
 A web-based assistant for Magic: The Gathering Limited players. 
 
 Load your drafts from [17Lands](https://www.17lands.com/) and analyse your picks.
