@@ -1,18 +1,14 @@
-import asyncio
 import json
 import os
-import re
-from typing import TypedDict, List, Dict, Any
 
-import httpx
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI()
 
 origins = [
-    "http://drafter.cadel.me",
-    "https://drafter.cadel.me",
+    "http://drafter.cadelwatson.com",
+    "https://drafter.cadelwatson.com",
     "http://localhost",
     "http://localhost:1234",
 ]
