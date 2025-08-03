@@ -51,7 +51,7 @@ npm install
 # Back-end deps (inside a venv)
 python3 -m venv .venv
 source .venv/bin/activate
-pip install fastapi uvicorn[standard] httpx
+pip install -r requirements.txt
 ```
 
 ### 2. Start development servers
