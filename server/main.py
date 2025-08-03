@@ -32,13 +32,13 @@ def discover_sets():
     return sets
 
 
-@app.get("/sets")
+@app.get("/api/sets")
 def read_sets():
     sets = discover_sets()
     return {"sets": sets}
 
 
-@app.get("/sets/{set_name}/cards")
+@app.get("/api/sets/{set_name}/cards")
 def read_item(set_name: str):
     if set_name not in discover_sets():
         return {"error": "Set not found"}
@@ -51,7 +51,7 @@ def read_item(set_name: str):
     return {"data": card_data}
 
 
-@app.get("/sets/{set_name}/ratings")
+@app.get("/api/sets/{set_name}/ratings")
 def read_item(set_name: str):
     if set_name not in discover_sets():
         return {"error": "Set not found"}
@@ -64,7 +64,7 @@ def read_item(set_name: str):
     return {"data": card_data}
 
 
-@app.get("/sets/{set_name}")
+@app.get("/api/sets/{set_name}")
 def read_item(set_name: str):
     if set_name not in discover_sets():
         return {"error": "Set not found"}

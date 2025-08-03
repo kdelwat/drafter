@@ -1,4 +1,4 @@
-module API exposing (getDraft, getDrafts, getSetData, getSets)
+module API exposing (getDraft, getSetData, getSets)
 
 import Database exposing (Database)
 import DraftMeta exposing (DraftMeta)
@@ -7,20 +7,10 @@ import Json.Decode as Decode
 import Url.Builder as UrlB
 
 
-apiUrl : String
-apiUrl =
-    "http://localhost:8000"
-
-
-makeApiUrl : List String -> String
-makeApiUrl paths =
-    apiUrl ++ "/" ++ String.join "/" paths
-
-
 getSets : (Result String (List String) -> msg) -> Cmd msg
 getSets onSuccess =
     Http.get
-        { url = makeApiUrl [ "sets" ]
+        { url = UrlB.absolute [ "api", "sets" ] []
         , expect =
             Http.expectJson (Result.mapError httpErrorToString >> onSuccess)
                 (Decode.field "sets"
@@ -34,23 +24,11 @@ getSetData setCode onSuccess =
     Http.request
         { method = "GET"
         , headers = []
-        , url = makeApiUrl [ "sets", setCode ]
+        , url = UrlB.absolute [ "api", "sets", setCode ] []
         , body = Http.emptyBody
         , expect = Http.expectJson (Result.mapError httpErrorToString >> onSuccess) Database.decoder
         , timeout = Nothing
         , tracker = Just setCode
-        }
-
-
-getDrafts : String -> (Result String (List DraftMeta) -> msg) -> Cmd msg
-getDrafts historyUrl onSuccess =
-    Http.get
-        { url = apiUrl ++ UrlB.absolute [ "drafts" ] [ UrlB.string "history" historyUrl ]
-        , expect =
-            Http.expectJson (Result.mapError httpErrorToString >> onSuccess)
-                (Decode.field "drafts"
-                    (Decode.list DraftMeta.decoder)
-                )
         }
 
 
