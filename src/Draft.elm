@@ -1,4 +1,4 @@
-module Draft exposing (Draft, Pick, PickCard, decode, decodeDraft)
+module Draft exposing (Draft, Pick, PickCard, decodeDraft)
 
 import Json.Decode as Decode exposing (Decoder)
 import Json.Decode.Pipeline as Decode
@@ -20,11 +20,6 @@ type alias PickCard =
     , frontImage : String
     , backImage : Maybe String
     }
-
-
-decode : String -> Result String Draft
-decode x =
-    Decode.decodeString decodeDraft x |> Result.mapError Decode.errorToString
 
 
 decodeDraft : Decoder Draft

@@ -326,3 +326,7 @@ body {
 ::-webkit-scrollbar-thumb:hover {
     background: #334155;
 }
+
+body {
+	background-color: rgb(241 245 249);
+}

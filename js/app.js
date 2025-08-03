@@ -1,5 +1,3 @@
-import draftData from "../data/drafts/draft_tdm_bad.json";
-
 import {Elm} from '../src/Main.elm';
 
 function getSetData(db, setCode, callback) {
@@ -77,7 +75,6 @@ openDBRequest.onsuccess = (event) => {
             node: document.getElementById('myapp'),
             flags: {
                 sets: sets,
-                draftData: JSON.stringify(draftData),
             }
         });
 
